@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 )
 
 // minMeshAngle is triangle's quality bound (min angle, degrees). 30 is FEMM's
@@ -38,6 +39,13 @@ type solverBinaries struct {
 	fkern    string
 }
 
+func exeSuffix() string {
+	if runtime.GOOS == "windows" {
+		return ".exe"
+	}
+	return ""
+}
+
 // findSolverBinaries returns the toolchain paths, erroring if either is missing so
 // the failure names what to build rather than surfacing a cryptic exec error.
 func findSolverBinaries() (solverBinaries, error) {
@@ -45,9 +53,10 @@ func findSolverBinaries() (solverBinaries, error) {
 	if dir == "" {
 		dir = "vendor-src/femm/build"
 	}
+	ext := exeSuffix()
 	b := solverBinaries{
-		triangle: filepath.Join(dir, "triangle"),
-		fkern:    filepath.Join(dir, "fkern"),
+		triangle: filepath.Join(dir, "triangle"+ext),
+		fkern:    filepath.Join(dir, "fkern"+ext),
 	}
 	for _, p := range []string{b.triangle, b.fkern} {
 		if _, err := os.Stat(p); err != nil {

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -264,16 +265,38 @@ func TestRunStudyPropagatesSectionError(t *testing.T) {
 	}
 }
 
+func TestMain(m *testing.M) {
+	base := strings.TrimSuffix(strings.ToLower(filepath.Base(os.Args[0])), ".exe")
+	if base == "triangle" {
+		os.Exit(0)
+	}
+	if base == "fkern" && len(os.Args) >= 2 {
+		_ = os.WriteFile(os.Args[1]+".ans", []byte(syntheticAns(0, 0.015)), 0o600)
+		os.Exit(0)
+	}
+	os.Exit(m.Run())
+}
+
+func copyTestExe(t *testing.T, dst string) {
+	t.Helper()
+	exePath, err := os.Executable()
+	if err != nil {
+		t.Fatalf("resolve test executable: %v", err)
+	}
+	raw, err := os.ReadFile(exePath)
+	if err != nil {
+		t.Fatalf("read test executable: %v", err)
+	}
+	if err := os.WriteFile(dst, raw, 0o755); err != nil {
+		t.Fatalf("write fake binary %s: %v", dst, err)
+	}
+}
+
 func TestExecProblemSolverRunsSubprocessToolchain(t *testing.T) {
 	binDir := t.TempDir()
-	triScript := "#!/bin/sh\nexit 0\n"
-	fkernScript := "#!/bin/sh\ncat <<'EOF' > \"$1.ans\"\n" + syntheticAns(0, 0.015) + "EOF\n"
-	if err := os.WriteFile(filepath.Join(binDir, "triangle"), []byte(triScript), 0o755); err != nil {
-		t.Fatalf("write fake triangle: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(binDir, "fkern"), []byte(fkernScript), 0o755); err != nil {
-		t.Fatalf("write fake fkern: %v", err)
-	}
+	ext := exeSuffix()
+	copyTestExe(t, filepath.Join(binDir, "triangle"+ext))
+	copyTestExe(t, filepath.Join(binDir, "fkern"+ext))
 	t.Setenv("OBK_FEMM_BIN", binDir)
 
 	h := squareHost()
