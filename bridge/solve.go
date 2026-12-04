@@ -7,11 +7,29 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 )
 
 // minMeshAngle is triangle's quality bound (min angle, degrees). 30 is FEMM's
 // default and keeps elements well-conditioned for the solver.
 const minMeshAngle = 30.0
+
+// problemSolver abstracts headless Triangle+fkern execution so unit tests can inject a
+// deterministic fake solver while production runs the vendored binaries.
+type problemSolver interface {
+	solveProblem(dir, base string, p *femProblem, m *polyMesh) (string, error)
+}
+
+// execProblemSolver runs the vendored Triangle mesher and fkern solver subprocesses.
+type execProblemSolver struct{}
+
+func (execProblemSolver) solveProblem(dir, base string, p *femProblem, m *polyMesh) (string, error) {
+	bins, err := findSolverBinaries()
+	if err != nil {
+		return "", err
+	}
+	return runSolve(dir, base, p, m, bins)
+}
 
 // solverBinaries locates the vendored FEMM toolchain executables. Both are AFPL
 // third-party binaries the bridge runs at arm's length (vendor-src/femm/NOTICE.md);
@@ -21,6 +39,13 @@ type solverBinaries struct {
 	fkern    string
 }
 
+func exeSuffix() string {
+	if runtime.GOOS == "windows" {
+		return ".exe"
+	}
+	return ""
+}
+
 // findSolverBinaries returns the toolchain paths, erroring if either is missing so
 // the failure names what to build rather than surfacing a cryptic exec error.
 func findSolverBinaries() (solverBinaries, error) {
@@ -28,9 +53,10 @@ func findSolverBinaries() (solverBinaries, error) {
 	if dir == "" {
 		dir = "vendor-src/femm/build"
 	}
+	ext := exeSuffix()
 	b := solverBinaries{
-		triangle: filepath.Join(dir, "triangle"),
-		fkern:    filepath.Join(dir, "fkern"),
+		triangle: filepath.Join(dir, "triangle"+ext),
+		fkern:    filepath.Join(dir, "fkern"+ext),
 	}
 	for _, p := range []string{b.triangle, b.fkern} {
 		if _, err := os.Stat(p); err != nil {

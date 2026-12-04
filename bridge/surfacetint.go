@@ -197,8 +197,8 @@ func detectScaleToCm(m *objMesh) float64 {
 
 // tintedNode builds one per-vertex |B|-colored client-graphics node for a part's exported
 // surface mesh: every corner keeps its real normal (so the surface shades as geometry, not a
-// flat overlay) and samples |B| at its (x,y). scaleToCm maps the OBJ's units to the host cm world.
-func tintedNode(id string, m *objMesh, s *fieldSampler, mapper wire.GraphicsColorMapper) wire.GraphicsNode {
+// flat overlay) and samples |B| at its (x,y) mapped through the named perceptual colormap.
+func tintedNode(id string, m *objMesh, s *fieldSampler, mapperName string) wire.GraphicsNode {
 	scaleToCm := detectScaleToCm(m)
 	n := len(m.coords) / 3
 	coords := make([]float64, len(m.coords))
@@ -214,7 +214,7 @@ func tintedNode(id string, m *objMesh, s *fieldSampler, mapper wire.GraphicsColo
 		Id: id,
 		Primitives: []wire.GraphicsPrimitive{{
 			Kind: string(types.GraphicsTriangles), Coordinates: coords, Indices: indices,
-			Normals: m.normals, Scalars: scalars, ColorMapper: &mapper,
+			Normals: m.normals, Scalars: scalars, MapperName: mapperName,
 			ColorBinding: string(types.GraphicsColorPerVertex),
 		}},
 	}

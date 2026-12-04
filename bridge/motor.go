@@ -200,10 +200,10 @@ func dedupSegments(in []polySegment, canon []int) []polySegment {
 	return out
 }
 
-// RunMotorStudy is the Motor Designer → FEMM interop: read a motor cross-section
-// descriptor (the hand-off the Motor Designer emits), build + solve its multi-region
-// magnetostatic field with the vendored toolchain, and push the |B| heatmap to the
-// host viewport.
+// RunMotorStudy reads a motor cross-section descriptor, solves its multi-region
+// magnetostatic field, and pushes the |B| flood plot and 2D legend to the host viewport.
+//
+//	res, err := eng.RunMotorStudy("/tmp/motor.json")
 func (e *Engine) RunMotorStudy(descriptorPath string) (*StudyResult, error) {
 	field, err := e.solveMotorField(descriptorPath)
 	if err != nil {
@@ -217,23 +217,18 @@ func (e *Engine) RunMotorStudy(descriptorPath string) (*StudyResult, error) {
 }
 
 // solveMotorField runs the descriptor's multi-region magnetostatic problem through the
-// vendored toolchain and returns the parsed |B| field (vertices in cm, scalars in tesla).
-// Both the flood-plot render and the surface-tint render share this solve.
+// engine's solver and returns the parsed |B| field (vertices in cm, scalars in tesla).
 func (e *Engine) solveMotorField(descriptorPath string) (*field, error) {
 	desc, err := readMotorDescriptor(descriptorPath)
 	if err != nil {
 		return nil, err
 	}
 	prob, mesh := buildMotorProblem(desc)
-	bins, err := findSolverBinaries()
-	if err != nil {
-		return nil, err
-	}
 	dir, err := os.MkdirTemp("", "femm-motor")
 	if err != nil {
 		return nil, fmt.Errorf("motor study workdir: %w", err)
 	}
-	ans, err := runSolve(dir, "motor", prob, mesh, bins)
+	ans, err := e.solver.solveProblem(dir, "motor", prob, mesh)
 	if err != nil {
 		return nil, err
 	}

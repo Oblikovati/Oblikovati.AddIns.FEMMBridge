@@ -1,9 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Oblikovati FEMM Bridge">
-  <rect width="64" height="64" rx="12" fill="#1f2430"/>
-  <!-- horseshoe magnet with field lines -->
-  <path d="M22 40 V26 a10 10 0 0 1 20 0 V40" fill="none" stroke="#c8cdd8" stroke-width="8" stroke-linecap="butt"/>
-  <rect x="18" y="40" width="8" height="8" fill="#e5484d"/>
-  <rect x="38" y="40" width="8" height="8" fill="#3b82f6"/>
-  <path d="M26 18 a18 14 0 0 1 12 0" fill="none" stroke="#3ddc97" stroke-width="2" opacity="0.8"/>
-  <path d="M24 14 a22 18 0 0 1 16 0" fill="none" stroke="#3ddc97" stroke-width="2" opacity="0.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FEMM Magnetics Bridge">
+  <title>FEMM Magnetics Bridge</title>
+  <desc>2.5D ferromagnetic C-core with Amber copper excitation winding and Teal magnetic flux loops.</desc>
+  <g id="layer-body">
+    <path d="M16,12 H46 V22 H28 V42 H46 V52 H16 Z" class="f-icon-body-front s-icon-body-stroke" fill="#9EA6B8" stroke="#181B22" stroke-width="2.0" stroke-linejoin="round"/>
+  </g>
+  <g id="layer-accent">
+    <rect x="12" y="23" width="19" height="18" rx="2.5" class="f-icon-surf-front s-icon-surf-stroke" fill="#F59E0B" stroke="#2E1D05" stroke-width="1.8"/>
+    <rect x="13.5" y="27.2" width="16" height="1.8" rx="0.8" class="f-icon-surf-top" fill="#FDE08A"/>
+    <rect x="13.5" y="31.2" width="16" height="1.8" rx="0.8" class="f-icon-surf-top" fill="#FDE08A"/>
+    <rect x="13.5" y="35.2" width="16" height="1.8" rx="0.8" class="f-icon-surf-top" fill="#FDE08A"/>
+    <path d="M41,22 C49,26 49,38 41,42 M45,19 C56,25 56,39 45,45" fill="none" class="s-accent-selection-bright" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 2.5"/>
+  </g>
 </svg>

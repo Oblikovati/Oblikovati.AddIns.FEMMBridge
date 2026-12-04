@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Run Magnetics Study">
+  <title>Run Magnetics Study</title>
+  <desc>Solve magnetostatic |B| field and render Viridis flood plot.</desc>
+  <g id="layer-body">
+    <path d="M6,5.5 H20.5 V10.5 H12 V20.5 H20.5 V25.5 H6 Z" class="f-icon-body-front s-icon-body-stroke" fill="#9EA6B8" stroke="#181B22" stroke-width="1.2" stroke-linejoin="round"/>
+  </g>
+  <g id="layer-accent">
+    <rect x="4.5" y="11" width="9" height="8.5" rx="1.2" class="f-icon-surf-front s-icon-surf-stroke" fill="#F59E0B" stroke="#2E1D05" stroke-width="1.1"/>
+    <path d="M18.5,10.5 C23,13 23,18 18.5,20.5" fill="none" class="s-accent-selection-bright" stroke="#2DD4BF" stroke-width="1.45" stroke-linecap="round"/>
+  </g>
+  <g id="layer-badge">
+    <circle class="f-icon-cutout" cx="25.0" cy="25.0" r="5.8" fill="#121317"/>
+    <circle class="f-status-success" cx="25.0" cy="25.0" r="4.6" fill="#22C55E" stroke="#0B2E18" stroke-width="0.9"/>
+    <polygon points="23.6,22.7 27.4,25.0 23.6,27.3" fill="#FFFFFF"/>
+  </g>
+</svg>
