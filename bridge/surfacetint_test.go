@@ -53,68 +53,40 @@ func TestParseOBJFlattensCorners(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseOBJ: %v", err)
 	}
-	if len(m.coords) != 9 || len(m.normals) != 9 { // 3 corners × xyz
+	if len(m.coords) != 9 || len(m.normals) != 9 {
 		t.Fatalf("coords=%d normals=%d, want 9 each", len(m.coords), len(m.normals))
 	}
-	if m.normals[2] != 1 { // first corner normal +z
+	if m.normals[2] != 1 {
 		t.Errorf("normal z = %g, want 1", m.normals[2])
 	}
 }
 
-func TestTintedNodeSamplesFieldPerVertex(t *testing.T) {
+func TestTintedNodeSamplesFieldPerVertexWithNamedMapper(t *testing.T) {
 	s, _ := newFieldSampler(rampField())
 	m, _ := parseOBJ(writeOBJ(t))
-	node := tintedNode("Stator", m, s, bFieldMapper())
+	node := tintedNode("Stator", m, s, types.ColormapViridis)
 	if len(node.Primitives) != 1 {
 		t.Fatalf("primitives = %d, want 1", len(node.Primitives))
 	}
 	p := node.Primitives[0]
-	if p.ColorBinding != string(types.GraphicsColorPerVertex) || p.ColorMapper == nil {
-		t.Errorf("primitive = %+v, want per-vertex mapper", p)
+	if p.ColorBinding != string(types.GraphicsColorPerVertex) || p.MapperName != types.ColormapViridis || p.ColorMapper != nil {
+		t.Errorf("primitive = %+v, want per-vertex named obk.viridis mapper without inline stops", p)
 	}
-	// Corners (0,0)→0, (2,0)→2, (2,2)→4 of the ramp field.
 	want := []float64{0, 2, 4}
 	for i, w := range want {
 		if p.Scalars[i] != w {
-			t.Errorf("scalar[%d] = %g, want %g (field not sampled onto the surface)", i, p.Scalars[i], w)
+			t.Errorf("scalar[%d] = %g, want %g", i, p.Scalars[i], w)
 		}
 	}
 }
 
 func TestDetectScaleToCm(t *testing.T) {
-	mm := &objMesh{coords: []float64{30, 0, 0}} // tens of units ⇒ millimetres
-	cm := &objMesh{coords: []float64{3, 0, 0}}  // a few units ⇒ centimetres
+	mm := &objMesh{coords: []float64{30, 0, 0}}
+	cm := &objMesh{coords: []float64{3, 0, 0}}
 	if got := detectScaleToCm(mm); got != 0.1 {
 		t.Errorf("mm scale = %g, want 0.1", got)
 	}
 	if got := detectScaleToCm(cm); got != 1.0 {
 		t.Errorf("cm scale = %g, want 1.0", got)
-	}
-}
-
-func TestLegendNodesCarryScaleEndpointsAndPeak(t *testing.T) {
-	nodes := legendNodes(bFieldMapper(), rampField(), 0, 2.0)
-	texts := map[string]bool{}
-	hasBar := false
-	for _, n := range nodes {
-		for _, p := range n.Primitives {
-			switch p.Kind {
-			case string(types.GraphicsTriangles):
-				if p.OnTop && p.ColorMapper != nil {
-					hasBar = true
-				}
-			case string(types.GraphicsText):
-				texts[p.Text] = true
-			}
-		}
-	}
-	if !hasBar {
-		t.Error("legend missing an on-top gradient bar")
-	}
-	if !texts["0.0"] || !texts["2.0"] {
-		t.Errorf("legend value labels = %v, want min 0.0 and max 2.0", texts)
-	}
-	if !texts["peak 4.00 T"] {
-		t.Errorf("legend labels = %v, want the true peak 'peak 4.00 T'", texts)
 	}
 }

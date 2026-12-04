@@ -13,6 +13,23 @@ import (
 // default and keeps elements well-conditioned for the solver.
 const minMeshAngle = 30.0
 
+// problemSolver abstracts headless Triangle+fkern execution so unit tests can inject a
+// deterministic fake solver while production runs the vendored binaries.
+type problemSolver interface {
+	solveProblem(dir, base string, p *femProblem, m *polyMesh) (string, error)
+}
+
+// execProblemSolver runs the vendored Triangle mesher and fkern solver subprocesses.
+type execProblemSolver struct{}
+
+func (execProblemSolver) solveProblem(dir, base string, p *femProblem, m *polyMesh) (string, error) {
+	bins, err := findSolverBinaries()
+	if err != nil {
+		return "", err
+	}
+	return runSolve(dir, base, p, m, bins)
+}
+
 // solverBinaries locates the vendored FEMM toolchain executables. Both are AFPL
 // third-party binaries the bridge runs at arm's length (vendor-src/femm/NOTICE.md);
 // it never links them. Resolve from OBK_FEMM_BIN, else the in-repo CMake build dir.
